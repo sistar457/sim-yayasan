@@ -1,0 +1,22 @@
+{
+  "name": "Sistem Manajemen Yayasan Tarbiyatul Huda Al Muttaqien",
+  "short_name": "Tarbiyatul Huda",
+  "description": "Kelola lembaga, guru, SK & surat, absensi GPS, keuangan, dan laporan yayasan dalam satu aplikasi.",
+  "lang": "id",
+  "start_url": "./index.html#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7F5",
+  "theme_color": "#0F5C3A",
+  "categories": ["education", "finance", "productivity"],
+  "icons": [
+    { "src": "./img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Absensi", "url": "./index.html#/absensi", "icons": [{ "src": "./img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Keuangan", "url": "./index.html#/keuangan", "icons": [{ "src": "./img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
