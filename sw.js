@@ -5,7 +5,7 @@
  * • Font Google: cache-first
  * Versi dinaikkan otomatis oleh build.ps1.
  * ===================================================================== */
-var VERSI = 'yth-202612062326';
+var VERSI = 'yth-202612070106';
 var ASET = ['./', './index.html', './manifest.json', './css/app.css', './js/config.js', './js/api.js', './js/ui.js', './js/app.js',
   './js/hal-umum.js', './js/hal-dashboard.js', './js/hal-lembaga.js', './js/hal-surat.js', './js/hal-absensi.js', './js/hal-keuangan.js',
   './js/hal-laporan.js', './js/hal-wa.js', './js/hal-pengaturan.js', './img/logo.png', './img/icon-192.png', './img/icon-512.png'];

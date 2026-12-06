@@ -126,7 +126,7 @@
     render: function (ctx) {
       var t = ctx.q.tab || 'setor', bisaKas = ['superadmin', 'ketua', 'bendahara_yayasan'].indexOf(peran()) >= 0;
       ctx.el.innerHTML = '<div class="tabs"><button class="tab' + (t === 'setor' ? ' on' : '') + '" data-tab="setor">' + ikon('move_to_inbox') + 'Setoran ke Yayasan</button><button class="tab' + (t === 'cair' ? ' on' : '') + '" data-tab="cair">' + ikon('outbox') + 'Pencairan ke Lembaga</button>' +
-        (bisaKas ? '<button class="tab' + (t === 'kas' ? ' on' : '') + '" data-tab="kas">' + ikon('savings') + 'Kas Yayasan</button>' : '') + '</div><div id="isi">' + UI.skeleton() + '</div>';
+        (bisaKas ? '<button class="tab' + (t === 'kas' ? ' on' : '') + '" data-tab="kas">' + ikon('rp') + 'Kas Yayasan</button>' : '') + '</div><div id="isi">' + UI.skeleton() + '</div>';
       $$('[data-tab]', ctx.el).forEach(function (b) {
         b.onclick = function () { ctx.q = { tab: b.getAttribute('data-tab') }; App.setQ(ctx.q); Hal.mutasi.render(ctx); };
         b.addEventListener('mouseenter', function () { API.Data.prefetch(Hal.mutasi.pre({ tab: b.getAttribute('data-tab') })); });
@@ -188,7 +188,7 @@
         '<div class="card mt"><div class="toolbar"><input type="month" class="in" data-bln value="' + esc(pl.bulan) + '"><span class="mut sm">Setoran lembaga ' + UI.rpPendek(r.setoran) + ' · Pencairan ' + UI.rpPendek(r.pencairan) + '</span><span class="sp"></span>' + (bisa ? '<button class="btn" data-baru>' + ikon('add') + 'Catat Kas</button>' : '') + '</div>' +
         UI.tabel([{ l: 'Transaksi', judul: true, f: function (x) { return '<b>' + esc(x.keterangan) + '</b><div class="xs mut">' + esc(x.kategori) + (x.nama_lembaga ? ' · ' + esc(x.nama_lembaga) : '') + '</div>'; } },
           { l: 'Tanggal', f: function (x) { return UI.tgl(x.tanggal, true); } }, { l: 'Nominal', kelas: 'r', f: nominal }, { l: 'Status', f: function (x) { return UI.st(x.status); } },
-          { l: '', kelas: 'aksi', f: function (x) { return bukti(x, 'kas') + (bisa && !x.ref_mutasi ? '<button class="btn sm ghost" data-batal="' + esc(x.id) + '">' + ikon('delete') + '</button>' : ''); } }], d.rows, { kosong: 'Belum ada transaksi kas pada periode ini.', ikonKosong: 'savings' }) + '</div>';
+          { l: '', kelas: 'aksi', f: function (x) { return bukti(x, 'kas') + (bisa && !x.ref_mutasi ? '<button class="btn sm ghost" data-batal="' + esc(x.id) + '">' + ikon('delete') + '</button>' : ''); } }], d.rows, { kosong: 'Belum ada transaksi kas pada periode ini.', ikonKosong: 'rp' }) + '</div>';
       pasangBukti(isi);
       $('[data-bln]', isi).onchange = function () { ctx.q.bulan = this.value; App.setQ(ctx.q); Hal.mutasi.render(ctx); };
       var bb = $('[data-baru]', isi); if (bb) bb.onclick = function () { formKas(ctx, pl); };
@@ -197,7 +197,7 @@
     });
   }
   function formKas(ctx, pl) {
-    var m = UI.modal({ judul: 'Catat Kas Yayasan', ikon: 'savings', isi: '<form class="frm"><div class="full chips"><button type="button" class="chip on" data-j="masuk">Pemasukan</button><button type="button" class="chip" data-j="keluar">Pengeluaran</button></div><input type="hidden" name="jenis" value="masuk">' +
+    var m = UI.modal({ judul: 'Catat Kas Yayasan', ikon: 'rp', isi: '<form class="frm"><div class="full chips"><button type="button" class="chip on" data-j="masuk">Pemasukan</button><button type="button" class="chip" data-j="keluar">Pengeluaran</button></div><input type="hidden" name="jenis" value="masuk">' +
       fld('Kategori', '<select name="kategori"></select>', { wajib: true }) + fld('Tanggal', '<input type="date" name="tanggal" value="' + UI.wib().tgl + '" max="' + UI.wib().tgl + '">', { wajib: true }) +
       fld('Nominal (Rp)', '<input name="nominal" inputmode="numeric" data-angka>', { wajib: true, full: true }) + fld('Keterangan', '<textarea name="keterangan" rows="2"></textarea>', { wajib: true, full: true }) +
       UI.kotakUnggah('Bukti (opsional)', { full: true }) + '</form>',

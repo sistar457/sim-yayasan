@@ -44,7 +44,10 @@
     'Menunggu': 'wait', 'Antri': 'wait', 'Proses': 'info', 'Kirim': 'info', 'Terlambat': 'wait', 'Berjalan': 'info', 'Belum Absen': 'mut', 'Izin': 'info', 'Sakit': 'info',
     'Perlu Perbaikan': 'err', 'Ditolak': 'err', 'Gagal': 'err', 'Alpa': 'err', 'Ditarik': 'err', 'Nonaktif': 'mut', 'Batal': 'mut', 'Dihentikan': 'mut', 'Tidak Terdaftar': 'err', 'TIDAK': 'mut' };
   function st(s) { return s ? '<span class="st st-' + (KELAS_ST[s] || 'mut') + '">' + esc(s) + '</span>' : ''; }
-  function ikon(n, k) { return '<span class="ms' + (k ? ' ' + k : '') + '">' + n + '</span>'; }
+  function ikon(n, k) {
+    if (n === 'rp') return '<span class="ms ms-rp' + (k ? ' ' + k : '') + '" aria-hidden="true"><b>Rp</b></span>';   // ikon Rupiah (tidak ada di Material Symbols)
+    return '<span class="ms' + (k ? ' ' + k : '') + '">' + n + '</span>';
+  }
 
   /* ---------------- Toast ---------------- */
   function toast(pesan, tipe, ms) {
@@ -321,6 +324,33 @@
     (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).then(function () { toast('Disalin.'); }, function () {
       var t = document.createElement('textarea'); t.value = teks; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); toast('Disalin.'); } catch (e) { } t.remove();
     });
+  }
+
+  /* ---------------- Tombol mata (tampilkan/sembunyikan sandi) ----------------
+   * Otomatis untuk SEMUA input[type=password] (sekarang & yang dibuat kemudian, mis. di modal).
+   * Kolom yang sudah punya tombol .eye sendiri (halaman masuk) dilewati. */
+  function mataSandi(root) {
+    $$('input[type="password"]:not([data-mata])', root || document).forEach(function (i) {
+      i.setAttribute('data-mata', '1');
+      if (i.parentNode.querySelector(':scope > .eye')) return;
+      var w = document.createElement('span'); w.className = 'sandi-wrap';
+      i.parentNode.insertBefore(w, i); w.appendChild(i);
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'eye'; b.setAttribute('aria-label', 'Tampilkan sandi'); b.title = 'Tampilkan sandi'; b.innerHTML = ikon('visibility');
+      w.appendChild(b);
+    });
+  }
+  document.addEventListener('mousedown', function (e) { if (e.target.closest('.sandi-wrap .eye')) e.preventDefault(); });   // fokus tetap di kolom
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.sandi-wrap .eye'); if (!b) return;
+    var i = b.parentNode.querySelector('input'), lihat = i.type === 'password';
+    i.type = lihat ? 'text' : 'password';
+    b.innerHTML = ikon(lihat ? 'visibility_off' : 'visibility');
+    b.setAttribute('aria-label', lihat ? 'Sembunyikan sandi' : 'Tampilkan sandi'); b.title = b.getAttribute('aria-label');
+  });
+  if (window.MutationObserver) {
+    var _mo = new MutationObserver(function (ms) { for (var k = 0; k < ms.length; k++) if (ms[k].addedNodes.length) { mataSandi(); return; } });
+    _mo.observe(document.documentElement, { childList: true, subtree: true });
   }
 
   window.UI = { $: $, $$: $$, esc: esc, rp: rp, rpPendek: rpPendek, ribuan: ribuan, tgl: tgl, tglHari: tglHari, bulanIndo: bulanIndo, relatif: relatif, wib: wib, inisial: inisial, sapaan: sapaan,

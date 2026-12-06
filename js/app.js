@@ -102,7 +102,10 @@
       b.menu.map(function (m) { return '<a class="nav-i" href="#/' + m.id + '" data-r="' + m.id + '">' + ikon(m.ikon) + '<span class="lbl">' + esc(m.label) + '</span><span class="bdg hide" data-bdg="' + m.id + '"></span></a>'; }).join('') +
       '<div class="side-cta"><b>Transparansi Dana, Amanah untuk Umat</b><p>Setiap rupiah tercatat, terverifikasi, dan dapat dipertanggungjawabkan.</p></div></aside>' +
       '<div class="main"><header class="top"><img class="top-logo" src="' + esc(logo) + '" alt="" data-logo><div class="ell"><h1 id="judul" class="ell"></h1><div class="sub" id="sub"></div></div><span class="sp"></span>' +
-      (API.DEMO ? '<span class="st st-wait" title="Data contoh di peramban ini">MODE DEMO</span>' : '') +
+      (API.DEMO ? '<span class="st st-wait" title="Data contoh di peramban ini">MODE DEMO</span>'
+        : b.cfg && b.cfg.demo ? (me.peran === 'superadmin'
+          ? '<a class="st st-wait" href="#/pengaturan?tab=demo" title="Data contoh untuk uji coba aktif. Klik untuk mengatur/menonaktifkan.">MODE DEMO</a>'
+          : '<span class="st st-wait" title="Aplikasi sedang dalam mode uji coba dengan data contoh">MODE DEMO</span>') : '') +
       '<button class="ibtn" id="btnNotif" aria-label="Notifikasi">' + ikon('notifications') + '<span class="bdg hide" data-bdg="notif"></span></button>' +
       '<div class="me-box" id="btnMe"><span class="ava">' + esc(UI.inisial(me.nama)) + '</span><div><b>' + esc(me.nama) + '</b><small>' + esc(me.labelPeran) + (me.id_lembaga ? ' · ' + esc(App.namaL(me.id_lembaga)) : '') + '</small></div></div></header>' +
       '<main class="page" id="page"></main></div>' +
@@ -147,7 +150,7 @@
     if (p === 'guru') { t('fingerprint', 'Absen Sekarang', '#/absensi'); t('sick', 'Ajukan Izin/Sakit', '#/absensi?izin=1', 'blu'); t('description', 'Surat Saya', '#/surat', 'pur'); t('person', 'Profil', '#/profil', 'ora'); }
     if (p === 'superadmin') { t('person_add', 'Tambah Guru', '#/lembaga?tab=guru&baru=1'); t('workspace_premium', 'Buat SK', '#/surat?tab=sk&baru=1', 'pur'); t('history_edu', 'Surat Mengajar', '#/surat?tab=sm&baru=1', 'blu'); t('manage_accounts', 'Tambah Pengguna', '#/lembaga?tab=pengguna&baru=1', 'ora'); t('campaign', 'Blast WA', '#/wa?baru=1', 'blu'); }
     if (p === 'ketua') { t('fact_check', 'Pantau Audit', '#/keuangan?status=Menunggu', 'ora'); t('bar_chart', 'Laporan', '#/laporan'); t('swap_horiz', 'Mutasi Dana', '#/mutasi', 'blu'); t('location_on', 'Kehadiran', '#/absensi', 'pur'); t('contacts', 'CRM Kontak', '#/crm'); }
-    if (p === 'bendahara_yayasan') { t('fact_check', 'Audit Transaksi', '#/keuangan?status=Menunggu', 'ora'); t('savings', 'Catat Kas', '#/mutasi?tab=kas&baru=1'); t('outbox', 'Cairkan Dana', '#/mutasi?tab=cair&baru=1', 'blu'); t('move_to_inbox', 'Konfirmasi Setoran', '#/mutasi?tab=setor', 'pur'); t('bar_chart', 'Laporan', '#/laporan'); }
+    if (p === 'bendahara_yayasan') { t('fact_check', 'Audit Transaksi', '#/keuangan?status=Menunggu', 'ora'); t('rp', 'Catat Kas', '#/mutasi?tab=kas&baru=1'); t('outbox', 'Cairkan Dana', '#/mutasi?tab=cair&baru=1', 'blu'); t('move_to_inbox', 'Konfirmasi Setoran', '#/mutasi?tab=setor', 'pur'); t('bar_chart', 'Laporan', '#/laporan'); }
     if (p === 'kepsek' || p === 'bendahara_lembaga') { t('add_card', 'Catat Pemasukan', '#/keuangan?baru=masuk'); t('payments', 'Catat Pengeluaran', '#/keuangan?baru=keluar', 'ora'); t('outbox', 'Setor ke Yayasan', '#/mutasi?baru=1', 'blu'); if (p === 'kepsek') t('history_edu', 'Surat Mengajar', '#/surat?tab=sm&baru=1', 'pur'); t('bar_chart', 'Laporan', '#/laporan', 'pur'); }
     return A;
   };

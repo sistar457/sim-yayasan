@@ -148,6 +148,10 @@ img { max-width: 100%; }
 .fld.err input, .fld.err select, .fld.err textarea { border-color: var(--danger); }
 .fld .msg { color: var(--danger); font-size: 11.5px; } .fld .hint { color: var(--muted); font-size: 11.5px; }
 .in-ic { position: relative; } .in-ic > .ms { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 20px; pointer-events: none; }
+.sandi-wrap { position: relative; display: block; } .sandi-wrap input { width: 100%; padding-right: 44px !important; }
+.sandi-wrap .eye, .in-ic .eye { display: flex; align-items: center; border-radius: 8px; } .sandi-wrap .eye:hover, .in-ic .eye:hover { color: var(--text); background: var(--muted-bg); }
+.sandi-wrap .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; color: var(--muted); padding: 6px; }
+input[type="password"]::-ms-reveal, input[type="password"]::-ms-clear { display: none; } /* sembunyikan mata bawaan Edge agar tidak dobel */
 .in-ic input { padding-left: 42px !important; } .in-ic .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; cursor: pointer; color: var(--muted); padding: 6px; }
 .frm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .frm .full { grid-column: 1 / -1; }
 .cek { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; }
@@ -306,3 +310,13 @@ img { max-width: 100%; }
 }
 .g21 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .g12 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
 @media (max-width: 1099px) { .g21, .g12 { grid-template-columns: 1fr; } }
+
+/* Ikon Rupiah ("Rp") — mengikuti ukuran & warna ikon di sekitarnya */
+.ms.ms-rp { display: inline-flex; align-items: center; justify-content: center; font-family: var(--f-head); }
+.ms-rp b { font-family: var(--f-head); font-weight: 700; font-size: .78em; letter-spacing: -.04em; line-height: 1; }
+.empty .ms.ms-rp { display: flex; width: 1em; }
+
+/* Mode demo */
+.demo-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--wait-bg); color: var(--wait); border-radius: var(--r-in); padding: 10px 14px; margin-bottom: 14px; font-size: 13px; }
+.demo-banner .ms { font-size: 20px; }
+.demo-banner a { color: inherit; font-weight: 600; text-decoration: underline; }

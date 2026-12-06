@@ -796,6 +796,72 @@ function logikaModul_(CC) {
     return { kunci: k, ada: !!CC.env.prop(k), samar: samarkan(CC.env.prop(k)) };
   });
 
+  /* =========================== MODE DEMO ===========================
+   * Aktifkan  → isi data contoh (id berawalan DEMO) + akun contoh bersandi Contoh123.
+   * Nonaktifkan → hapus SEMUA baris berawalan DEMO, plus baris yang dibuat oleh/untuk
+   *               akun & guru demo selama uji coba. Data asli tidak tersentuh.            */
+  var TABEL_DEMO = ['Absensi', 'Keuangan_Lembaga', 'Keuangan_Yayasan', 'Mutasi_Dana', 'SK_Pengangkatan', 'Surat_Mengajar', 'Notifikasi',
+    'Log_Aktivitas', 'Lokasi_Lembaga', 'AntrianNotif', 'CRM_Kontak', 'CRM_Interaksi', 'Guru', 'Pengguna'];
+  var KOLOM_REF_DEMO = ['id_guru', 'id_pengguna', 'dibuat_oleh', 'dicatat_oleh', 'ref_mutasi', 'ref_id', 'id_kontak'];
+  function hitungDemo() {
+    var db = CC.env.db, out = {}, total = 0;
+    TABEL_DEMO.forEach(function (t) { var n = db.all(t).filter(function (r) { return CC.adalahDemo(r.id); }).length; if (n) { out[t] = n; total += n; } });
+    return { per_tabel: out, total: total };
+  }
+  CC.hapusDataDemo = function () {
+    var db = CC.env.db, hapus = {}, namaKS = {}, hasil = {}, total = 0;
+    // 1) kumpulkan semua id demo dulu (agar baris yang merujuk ke sana ikut terhapus)
+    TABEL_DEMO.forEach(function (t) { db.all(t).forEach(function (r) { if (CC.adalahDemo(r.id)) hapus[r.id] = 1; }); });
+    db.all('Pengguna').forEach(function (u) { if (hapus[u.id] && u.peran === 'kepsek') namaKS[u.nama] = 1; });
+    // 2) rujukan bertingkat (mis. kontak CRM → interaksinya) — ulang sampai stabil
+    var berubah = true;
+    while (berubah) {
+      berubah = false;
+      TABEL_DEMO.forEach(function (t) {
+        db.all(t).forEach(function (r) {
+          if (hapus[r.id]) return;
+          if (KOLOM_REF_DEMO.some(function (k) { return r[k] && hapus[r[k]]; })) { hapus[r.id] = 1; berubah = true; }
+        });
+      });
+    }
+    // 3) hapus
+    TABEL_DEMO.forEach(function (t) {
+      var ids = db.all(t).filter(function (r) { return hapus[r.id]; }).map(function (r) { return r.id; });
+      ids.forEach(function (id) { db.remove(t, id); });
+      if (ids.length) { hasil[t] = ids.length; total += ids.length; }
+    });
+    // 4) kepala sekolah contoh di data lembaga → kosongkan
+    db.all('Lembaga').forEach(function (l) { if (namaKS[l.kepala]) db.update('Lembaga', l.id, { kepala: '' }); });
+    // 5) nomor surat: bila tak ada lagi surat bernomor untuk penghitung itu, mulai lagi dari 001
+    db.all('Nomor_Surat').forEach(function (n) {
+      var sisa = String(n.id) === 'SK'
+        ? db.all('SK_Pengangkatan').some(function (s) { return s.no_surat; })
+        : db.all('Surat_Mengajar').some(function (s) { return s.no_surat && 'SM-' + s.id_lembaga === String(n.id); });
+      if (!sisa) db.remove('Nomor_Surat', n.id);
+    });
+    return { per_tabel: hasil, total: total };
+  };
+  CC.aksi('demo.info', { roles: [R.SA] }, function () {
+    var h = hitungDemo();
+    return { aktif: U.set('mode_demo') === 'YA', per_tabel: h.per_tabel, total: h.total, sandi: 'Contoh123',
+      akun: CC.env.db.all('Pengguna').filter(function (u) { return CC.adalahDemo(u.id); }).map(function (u) { return { email: u.email, nama: u.nama, peran: CC.LABEL_PERAN[u.peran] || u.peran }; }) };
+  });
+  CC.aksi('demo.aktifkan', { roles: [R.SA], tulis: true }, function (ctx) {
+    if (!CC.env.db.all('Lembaga').length) throw CC.galat('VALIDATION', 'Belum ada lembaga. Jalankan setup terlebih dahulu.');
+    var h = isiDataContoh_(CC);
+    U.setSimpan('mode_demo', 'YA');
+    U.log(ctx, 'MODE_DEMO_AKTIF', 'Pengaturan', 'Data contoh: ' + JSON.stringify(h));
+    ctx.pesan = h.info ? 'Mode demo aktif (data contoh sudah ada).' : 'Mode demo aktif. Data contoh ditambahkan.';
+    return h;
+  });
+  CC.aksi('demo.nonaktifkan', { roles: [R.SA], tulis: true }, function (ctx) {
+    var h = CC.hapusDataDemo();
+    U.setSimpan('mode_demo', 'TIDAK');
+    U.log(ctx, 'MODE_DEMO_NONAKTIF', 'Pengaturan', h.total + ' baris data contoh dihapus');
+    ctx.pesan = 'Mode demo dinonaktifkan. ' + h.total + ' baris data contoh dihapus.';
+    return h;
+  });
+
   /* Template surat (Doc Engine) */
   CC.aksi('tpl.info', { roles: [R.SA] }, function () {
     return ['SK', 'SM'].map(function (j) {

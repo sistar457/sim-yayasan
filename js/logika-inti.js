@@ -56,10 +56,14 @@ function logikaInti_(CC) {
     kategori_kas_keluar: 'Pencairan ke Lembaga,Operasional Yayasan,Pembangunan,Honor Pengurus,Lainnya',
     NOTIF_WA_AKTIF: 'TIDAK', NOTIF_EMAIL_AKTIF: 'TIDAK', NOTIF_MATRIKS: '',
     WA_BATCH_DEFAULT: '20', WA_JEDA_DETIK: '5', WA_DETEKSI_OTOMATIS: 'YA',
-    EMAIL_NAMA_PENGIRIM: 'Yayasan Tarbiyatul Huda', CRM_SYNC_MENIT: '30'
+    EMAIL_NAMA_PENGIRIM: 'Yayasan Tarbiyatul Huda', CRM_SYNC_MENIT: '30',
+    mode_demo: 'TIDAK'
   };
+  /* Penanda data contoh: semua id data demo diawali DEMO_PFX → bisa dihapus bersih. */
+  CC.DEMO_PFX = 'DEMO';
+  CC.adalahDemo = function (id) { return String(id || '').indexOf(CC.DEMO_PFX) === 0; };
   CC.SETTING_DIUBAH_SA = Object.keys(CC.SETTING_BAWAAN).filter(function (k) {
-    return ['logo_file_id', 'logo_url', 'NOTIF_MATRIKS', 'tpl_sk_bidang', 'tpl_sm_bidang'].indexOf(k) < 0;
+    return ['logo_file_id', 'logo_url', 'NOTIF_MATRIKS', 'tpl_sk_bidang', 'tpl_sm_bidang', 'mode_demo'].indexOf(k) < 0;   // mode_demo hanya lewat demo.aktifkan/nonaktifkan
   });
 
   /* =========================== UTILITAS =========================== */
@@ -209,7 +213,7 @@ function logikaInti_(CC) {
 
   /* =========================== AUTH =========================== */
   CC.aksi('app.info', { publik: true }, function () {
-    return { nama: U.set('nama_yayasan'), nama_pendek: U.set('nama_pendek'), logo_url: U.set('logo_url'), alamat: U.set('alamat_yayasan') };
+    return { nama: U.set('nama_yayasan'), nama_pendek: U.set('nama_pendek'), logo_url: U.set('logo_url'), alamat: U.set('alamat_yayasan'), demo: U.set('mode_demo') === 'YA' };
   });
 
   CC.aksi('auth.login', { publik: true, tulis: true }, function (ctx, p) {
@@ -253,7 +257,8 @@ function logikaInti_(CC) {
         hari_kerja: U.set('hari_kerja'), wajib_foto: U.set('wajib_foto_absen') === 'YA',
         kategori: { masuk: U.daftarSet('kategori_masuk'), keluar: U.daftarSet('kategori_keluar'), kas_masuk: U.daftarSet('kategori_kas_masuk'), kas_keluar: U.daftarSet('kategori_kas_keluar') },
         unduh: { excel: unduhX.indexOf(peran) >= 0, pdf: unduhP.indexOf(peran) >= 0 },
-        wajibGanti: u.wajib_ganti === 'YA'
+        wajibGanti: u.wajib_ganti === 'YA',
+        demo: U.set('mode_demo') === 'YA'
       },
       lembaga: db.all('Lembaga').filter(function (l) { return l.aktif !== 'TIDAK'; }).map(function (l) { return { id: l.id, nama: l.nama, singkatan: l.singkatan, jenjang: l.jenjang }; })
     };

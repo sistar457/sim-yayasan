@@ -5,14 +5,14 @@
  * ===================================================================== */
 (function () {
   var Hal = window.Hal = window.Hal || {}, $ = UI.$, $$ = UI.$$, esc = UI.esc, ikon = UI.ikon, fld = UI.fld, opsi = UI.opsi;
-  var TAB = [['identitas', 'Identitas', 'badge'], ['akademik', 'Akademik & Absensi', 'event'], ['surat', 'Template Surat', 'description'], ['akses', 'Hak Unduh & Kategori', 'admin_panel_settings'], ['impor', 'Impor Data', 'move_to_inbox'], ['log', 'Log Aktivitas', 'history']];
+  var TAB = [['identitas', 'Identitas', 'badge'], ['akademik', 'Akademik & Absensi', 'event'], ['surat', 'Template Surat', 'description'], ['akses', 'Hak Unduh & Kategori', 'admin_panel_settings'], ['impor', 'Impor Data', 'move_to_inbox'], ['demo', 'Mode Demo', 'science'], ['log', 'Log Aktivitas', 'history']];
   var PERAN = [['superadmin', 'Super Admin'], ['ketua', 'Ketua Yayasan'], ['bendahara_yayasan', 'Bendahara Yayasan'], ['kepsek', 'Kepala Sekolah'], ['bendahara_lembaga', 'Bendahara Lembaga'], ['guru', 'Guru']];
   var SISTEM = ['NOMOR', 'NAMA_GURU', 'NIP', 'JABATAN', 'PENDIDIKAN', 'ALAMAT_GURU', 'LEMBAGA', 'JENJANG', 'ALAMAT_LEMBAGA', 'KEPALA_SEKOLAH', 'TGL_MULAI', 'TGL_BERLAKU', 'TGL_BERAKHIR', 'TAHUN_AJARAN',
     'MAPEL', 'KELAS', 'JAM_PER_MINGGU', 'TANGGAL', 'TAHUN', 'BULAN_ROMAWI', 'KOTA', 'NAMA_YAYASAN', 'ALAMAT_YAYASAN', 'KETUA_YAYASAN', 'SEKRETARIS_YAYASAN', 'KODE_VERIFIKASI', 'URL_VERIFIKASI', 'LOGO', 'QR'];
 
   Hal.pengaturan = {
     judul: 'Pengaturan', sub: 'Identitas aplikasi, akademik, template surat, hak akses, dan impor data',
-    pre: function (q) { q = q || {}; var t = q.tab || 'identitas'; return t === 'surat' ? [['set.get', {}], ['tpl.info', {}]] : t === 'impor' ? [['impor.info', {}]] : t === 'log' ? [['log.list', {}]] : [['set.get', {}]]; },
+    pre: function (q) { q = q || {}; var t = q.tab || 'identitas'; return t === 'surat' ? [['set.get', {}], ['tpl.info', {}]] : t === 'impor' ? [['impor.info', {}]] : t === 'demo' ? [['demo.info', {}]] : t === 'log' ? [['log.list', {}]] : [['set.get', {}]]; },
     render: function (ctx) {
       var tab = ctx.q.tab || 'identitas';
       ctx.el.innerHTML = '<div class="tabs">' + TAB.map(function (x) { return '<button class="tab' + (tab === x[0] ? ' on' : '') + '" data-tab="' + x[0] + '">' + ikon(x[2]) + x[1] + '</button>'; }).join('') + '</div><div id="isi">' + UI.skeleton() + '</div>';
@@ -23,6 +23,7 @@
       var isi = $('#isi', ctx.el);
       if (tab === 'impor') return tabImpor(ctx, isi);
       if (tab === 'log') return tabLog(ctx, isi);
+      if (tab === 'demo') return tabDemo(ctx, isi);
       ctx.lihat('set.get', {}, function (s) { ({ identitas: tabIdentitas, akademik: tabAkademik, surat: tabSurat, akses: tabAkses })[tab](ctx, isi, s); });
     }
   };
@@ -209,6 +210,46 @@
   }
 
   /* ---------------- Log aktivitas ---------------- */
+  /* ---------------- Mode Demo (uji coba dengan data contoh) ---------------- */
+  var NAMA_TABEL = { Absensi: 'Absensi', Keuangan_Lembaga: 'Transaksi lembaga', Keuangan_Yayasan: 'Kas yayasan', Mutasi_Dana: 'Mutasi dana', SK_Pengangkatan: 'SK pengangkatan',
+    Surat_Mengajar: 'Surat mengajar', Notifikasi: 'Notifikasi', Log_Aktivitas: 'Log aktivitas', Lokasi_Lembaga: 'Titik lokasi absen', AntrianNotif: 'Antrean notifikasi',
+    CRM_Kontak: 'Kontak CRM', CRM_Interaksi: 'Interaksi CRM', Guru: 'Guru', Pengguna: 'Akun pengguna' };
+  function tabDemo(ctx, isi) {
+    ctx.lihat('demo.info', {}, function (d) {
+      var rinci = Object.keys(d.per_tabel || {}).map(function (t) { return '<dt>' + esc(NAMA_TABEL[t] || t) + '</dt><dd>' + UI.ribuan(d.per_tabel[t]) + ' baris</dd>'; }).join('');
+      isi.innerHTML = '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">' +
+        '<div class="card"><div class="card-h"><span class="tile sm">' + ikon('science') + '</span><h3>Mode Demo</h3><span class="sp"></span>' +
+          '<span class="st ' + (d.aktif ? 'st-wait' : 'st-mut') + '">' + (d.aktif ? 'AKTIF' : 'NONAKTIF') + '</span></div>' +
+          (d.aktif
+            ? '<p class="sm" style="margin:0 0 10px">Aplikasi berisi <b>data contoh</b> untuk uji coba: guru, akun tiap peran, transaksi 6 bulan, mutasi dana, dan absensi. Semua pengguna melihat label <b>MODE DEMO</b>, dan halaman masuk menampilkan tombol akun contoh.</p>' +
+              '<div class="note warn mb">' + ikon('warning') + ' Saat dinonaktifkan, semua data contoh <b>dan semua yang dibuat oleh/untuk akun &amp; guru contoh</b> selama uji coba (absen, transaksi, SK, surat) dihapus permanen. Data yang Anda buat dengan akun asli tetap aman.</div>' +
+              '<button class="btn danger blk" data-mati>' + ikon('delete_sweep') + 'Nonaktifkan &amp; Hapus Data Contoh</button>'
+            : '<p class="sm" style="margin:0 0 10px">Nyalakan untuk mencoba semua fitur dengan <b>data contoh</b> sebelum memasukkan data asli. Data contoh diberi penanda khusus sehingga bisa dihapus bersih kapan saja tanpa menyentuh data asli.</p>' +
+              '<ul class="sm" style="margin:0 0 12px;padding-left:18px;line-height:1.7"><li>20 guru dan akun per peran (Ketua, Bendahara, Kepala Sekolah, Bendahara Lembaga, Guru) bersandi <b>Contoh123</b></li><li>Transaksi keuangan &amp; kas 6 bulan terakhir, mutasi dana, dan absensi ±1 bulan</li><li>Titik lokasi absen untuk lembaga yang belum punya</li></ul>' +
+              '<button class="btn blk" data-nyala>' + ikon('play_arrow') + 'Aktifkan Mode Demo</button>') + '</div>' +
+        '<div class="card"><div class="card-h"><span class="tile sm">' + ikon('dataset') + '</span><h3>Data Contoh Saat Ini</h3></div>' +
+          (d.total ? '<dl class="kv">' + rinci + '<dt><b>Total</b></dt><dd><b>' + UI.ribuan(d.total) + ' baris</b></dd></dl>' : '<div class="empty">' + ikon('dataset') + 'Tidak ada data contoh.</div>') +
+          (d.akun && d.akun.length ? '<h4 class="mt" style="margin-bottom:6px">Akun contoh (sandi <code>' + esc(d.sandi) + '</code>)</h4><div class="col" style="gap:4px">' +
+            d.akun.map(function (a) { return '<div class="row sm"><span class="ell"><b>' + esc(a.peran) + '</b> · ' + esc(a.nama) + '</span><span class="sp"></span><code class="xs">' + esc(a.email) + '</code></div>'; }).join('') + '</div>' : '') +
+        '</div></div>';
+      function jalankan(aksi, btn) {
+        UI.sibuk(btn, true);
+        return ctx.tulis(aksi, {}, [['demo.info', {}], ['auth.boot', {}]]).then(function () {
+          API.Data.reset(); App.segarkanBoot(true); tabDemo(ctx, isi);       // data berubah besar-besaran → kosongkan cache
+        }, function (e) { UI.sibuk(btn, false); UI.toast(e.message, 'err'); });
+      }
+      var n = $('[data-nyala]', isi), m = $('[data-mati]', isi);
+      if (n) n.onclick = function () {
+        UI.konfirmasi({ judul: 'Aktifkan mode demo?', ikon: 'science', pesan: 'Data contoh (guru, akun, transaksi, absensi) akan ditambahkan. Proses ±10–30 detik.', ok: 'Aktifkan' })
+          .then(function (y) { if (y) jalankan('demo.aktifkan', n); });
+      };
+      if (m) m.onclick = function () {
+        UI.konfirmasi({ judul: 'Hapus semua data contoh?', bahaya: true, pesan: UI.ribuan(d.total) + ' baris data contoh beserta data yang dibuat akun contoh akan dihapus permanen dan tidak bisa dikembalikan. Mode demo dimatikan.', ok: 'Ya, Hapus & Nonaktifkan' })
+          .then(function (y) { if (y) jalankan('demo.nonaktifkan', m); });
+      };
+    });
+  }
+
   function tabLog(ctx, isi) {
     var cari = ctx.q.cari || '';
     ctx.lihat('log.list', cari ? { cari: cari } : {}, function (rows) {

@@ -180,6 +180,7 @@
           pass_hash: CC.env.hashPass('Contoh123', salt), pass_salt: salt, wajib_ganti: '', foto: '', login_terakhir: '', sesi_mulai: '', dibuat: w }]);
       }
       isiDataContoh_(CC);
+      U.setSimpan('mode_demo', 'YA');
     });
     try { localStorage.setItem(K_DB, JSON.stringify(T)); } catch (e) { }
   }

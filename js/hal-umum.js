@@ -23,13 +23,14 @@
         fld('Email', '<div class="in-ic">' + ikon('mail') + '<input name="email" type="email" autocomplete="username" placeholder="nama@yayasan.sch.id" required></div>', { wajib: true }) +
         fld('Kata Sandi', '<div class="in-ic">' + ikon('lock') + '<input name="sandi" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required><button type="button" class="eye" aria-label="Tampilkan sandi">' + ikon('visibility') + '</button></div>', { wajib: true }) +
         '<button class="btn lg blk mt-s" type="submit"><span>Masuk</span>' + ikon('arrow_forward') + '</button></form>' +
-        (API.DEMO ? '<div class="demo-box"><b>' + ikon('science') + ' Mode demo</b> — data contoh tersimpan di peramban ini. Pilih akun (sandi <b>Contoh123</b>):<div class="chips">' +
-          AKUN_DEMO.map(function (a) { return '<button type="button" class="chip" data-demo="' + a[0] + '">' + esc(a[1]) + '</button>'; }).join('') + '</div></div>' : '') +
+        '<div class="demo-box"' + (API.DEMO ? '' : ' hidden') + ' data-demobox><b>' + ikon('science') + ' Mode demo</b> — ' + (API.DEMO ? 'data contoh tersimpan di peramban ini' : 'aplikasi berisi data contoh untuk uji coba') + '. Pilih akun (sandi <b>Contoh123</b>):<div class="chips">' +
+          AKUN_DEMO.filter(function (a) { return API.DEMO || a[0] !== 'admin@contoh.id'; }).map(function (a) { return '<button type="button" class="chip" data-demo="' + a[0] + '">' + esc(a[1]) + '</button>'; }).join('') + '</div></div>' +
         '<div class="auth-foot"><span class="mut">Lupa sandi? Hubungi Sekretaris Yayasan</span><a href="#/verifikasi">' + ikon('verified_user') + ' Verifikasi Keaslian SK &amp; Surat Mengajar</a></div></div>' +
         '<p class="c mut xs mt">Mengelola PAUD, MI 1, MI 2, SMP Islam, dan MDT Tarbiyatul Huda</p></div></div>';
       muatBrand(function (b) {
         if (b.logo_url) $$('[data-logo]', ctx.el).forEach(function (i) { i.src = b.logo_url; });
         if (b.nama) $('[data-nama]', ctx.el).textContent = b.nama; if (b.alamat) $('[data-alamat]', ctx.el).textContent = b.alamat;
+        var kotak = $('[data-demobox]', ctx.el); if (kotak && !API.DEMO) kotak.hidden = !b.demo;   // mode demo server (diatur Super Admin)
       });
       var f = $('#fLogin', ctx.el);
       $('.eye', f).onclick = function () { var i = $('[name=sandi]', f); i.type = i.type === 'password' ? 'text' : 'password'; this.innerHTML = ikon(i.type === 'password' ? 'visibility' : 'visibility_off'); };

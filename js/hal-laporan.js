@@ -8,7 +8,7 @@
   var Hal = window.Hal = window.Hal || {}, $ = UI.$, $$ = UI.$$, esc = UI.esc, ikon = UI.ikon, opsi = UI.opsi;
   var JENIS = [
     { id: 'keuangan', l: 'Keuangan Lembaga', ikon: 'receipt_long', roles: ['superadmin', 'ketua', 'bendahara_yayasan', 'kepsek', 'bendahara_lembaga'] },
-    { id: 'kas', l: 'Kas Yayasan', ikon: 'savings', roles: ['superadmin', 'ketua', 'bendahara_yayasan'] },
+    { id: 'kas', l: 'Kas Yayasan', ikon: 'rp', roles: ['superadmin', 'ketua', 'bendahara_yayasan'] },
     { id: 'mutasi', l: 'Mutasi Dana', ikon: 'swap_horiz', roles: ['superadmin', 'ketua', 'bendahara_yayasan', 'kepsek', 'bendahara_lembaga'] },
     { id: 'absensi', l: 'Kehadiran Guru', ikon: 'location_on', roles: ['superadmin', 'ketua', 'kepsek'] },
     { id: 'surat', l: 'SK & Surat', ikon: 'description', roles: ['superadmin', 'ketua', 'kepsek'] }
