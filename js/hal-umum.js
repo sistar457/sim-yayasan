@@ -17,8 +17,8 @@
       document.title = 'Masuk · Sistem Manajemen Yayasan';
       API.hangatkan('login');
       ctx.el.innerHTML = '<div class="auth"><div class="auth-box"><div class="auth-card"><div class="auth-head"><img src="img/logo.png" alt="Logo Yayasan" data-logo>' +
-        '<small>Sistem Manajemen Yayasan</small><h1 data-nama>Yayasan Tarbiyatul Huda Al Muttaqien</h1><p class="mut sm" data-alamat style="margin:0">Pamijahan, Kabupaten Bogor</p></div>' +
-        '<h2 style="font-size:18px;margin-bottom:2px">Selamat Datang</h2><p class="mut sm" style="margin:0 0 16px">Masuk untuk mengelola lembaga, surat tugas, absensi, dan keuangan.</p>' +
+        '<small>Sistem Manajemen Yayasan</small><h1 data-nama>Yayasan Tarbiyatul Huda Al Muttaqien</h1><p class="mut sm" data-alamat>Pamijahan, Kabupaten Bogor</p></div>' +
+        '<div class="auth-sambut"><h2>Selamat Datang</h2><p class="mut sm">Masuk untuk mengelola lembaga, surat tugas, absensi, dan keuangan.</p></div>' +
         '<form id="fLogin" class="col" novalidate>' +
         fld('Email', '<div class="in-ic">' + ikon('mail') + '<input name="email" type="email" autocomplete="username" placeholder="nama@yayasan.sch.id" required></div>', { wajib: true }) +
         fld('Kata Sandi', '<div class="in-ic">' + ikon('lock') + '<input name="sandi" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required><button type="button" class="eye" aria-label="Tampilkan sandi">' + ikon('visibility') + '</button></div>', { wajib: true }) +
@@ -71,7 +71,7 @@
           var sah = d.status === 'SAH';
           h.innerHTML = '<div class="' + (sah ? 'verif-ok' : 'verif-bad') + '">' + ikon(sah ? 'verified' : 'gpp_maybe', 'fill') + '<h3>' + (sah ? 'Dokumen SAH' : 'Dokumen ' + esc(d.status)) + '</h3><p class="sm" style="margin:4px 0 0">' + esc(d.jenis) + ' diterbitkan oleh ' + esc(d.penerbit) + '</p>' +
             (d.catatan ? '<p class="sm"><b>' + esc(d.catatan) + '</b></p>' : '') + '</div><dl class="kv mt">' +
-            [['Nomor', d.no_surat], ['Nama', d.nama_guru], ['NIP/NUPTK', d.nip], ['Jabatan', d.jabatan], ['Lembaga', d.lembaga], ['Tahun Ajaran', d.tahun_ajaran], ['Mata Pelajaran', d.mapel], ['Berlaku', d.tgl_berlaku + (d.tgl_berakhir ? ' s/d ' + d.tgl_berakhir : '')], ['Terbit', d.terbit]]
+            [['Nomor', d.no_surat], ['Nama', d.nama_guru], ['NIY', d.niy], ['NIP/NUPTK', d.nip], ['Jabatan', d.jabatan], ['Lembaga', d.lembaga], ['Tahun Ajaran', d.tahun_ajaran], ['Mata Pelajaran', d.mapel], ['Berlaku', d.tgl_berlaku + (d.tgl_berakhir ? ' s/d ' + d.tgl_berakhir : '')], ['Terbit', d.terbit]]
               .filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl><p class="xs mut mt">Tanda tangan dilakukan manual pada dokumen cetak. Data di atas adalah catatan resmi sistem.</p>';
         }).catch(function (e) { h.innerHTML = '<div class="note err">' + esc(e.message) + '</div>'; });
       };
@@ -112,7 +112,7 @@
     render: function (ctx) {
       var me = App.boot.me;
       ctx.el.innerHTML = '<div class="grid g2"><div class="card"><div class="row" style="gap:14px"><span class="ava" style="width:64px;height:64px;font-size:22px;border-radius:18px">' + esc(UI.inisial(me.nama)) + '</span><div><h3>' + esc(me.nama) + '</h3><span class="st st-ok">' + esc(me.labelPeran) + '</span> <span class="mut sm">' + esc(me.nama_lembaga) + '</span></div></div>' +
-        '<form id="fProf" class="col mt">' + fld('Nama lengkap', '<input name="nama" value="' + esc(me.nama) + '">', { wajib: true }) + fld('Email (untuk masuk)', '<input value="' + esc(me.email) + '" readonly>', { hint: 'Email diubah oleh Super Admin.' }) +
+        '<form id="fProf" class="col mt">' + fld('Nama lengkap', '<input name="nama" value="' + esc(me.nama) + '">', { wajib: true }) + fld('NIY (Nomor Induk Yayasan)', '<input value="' + esc(me.niy || 'Belum ada') + '" readonly>', { hint: 'Diberikan yayasan, diubah oleh Super Admin.' }) + fld('Email (untuk masuk)', '<input value="' + esc(me.email) + '" readonly>', { hint: 'Email diubah oleh Super Admin.' }) +
         fld('Nomor WhatsApp', '<input name="wa" inputmode="tel" value="' + esc(me.wa || '') + '" placeholder="08xxxxxxxxxx">', { hint: 'Untuk notifikasi WhatsApp.' }) + '<button class="btn" type="submit">' + ikon('save') + 'Simpan Profil</button></form></div>' +
         '<div class="col"><div class="card"><div class="card-h"><span class="tile sm">' + ikon('lock') + '</span><h3>Keamanan</h3></div><div class="col"><button class="btn ghost" data-sandi>' + ikon('password') + 'Ganti Kata Sandi</button>' +
         '<button class="btn ghost" data-semua>' + ikon('devices') + 'Keluar dari Semua Perangkat</button><button class="btn danger" data-keluar>' + ikon('logout') + 'Keluar</button></div></div>' +

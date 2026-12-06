@@ -51,7 +51,7 @@
       '<div class="card"><div class="card-h"><h3>Perlu Perhatian</h3></div>' + (d.perhatian.length ? d.perhatian.map(function (p) { return '<a class="att" href="' + esc(p.link) + '"><span class="dot ' + p.warna + '"></span><div class="ell"><b class="sm">' + esc(p.judul) + '</b><div class="xs mut ell">' + esc(p.sub) + '</div></div><span class="sp"></span>' + ikon('chevron_right') + '</a>'; }).join('') : '<div class="empty">' + ikon('task_alt') + 'Semua beres. Tidak ada yang perlu ditindaklanjuti.</div>') + '</div>' +
       '<div class="card"><div class="card-h"><h3>Kategori Pemasukan</h3></div>' + (d.kategori_masuk.rows.length ? d.kategori_masuk.rows.slice(0, 5).map(function (r, i) {
         return '<div class="mt-s"><div class="row sm"><span class="ell">' + esc(r.kategori) + '</span><span class="sp"></span><b class="nom">' + UI.rpPendek(r.nominal) + '</b></div><div class="bar mt-s"><i style="width:' + r.persen + '%;background:' + UI.WARNA[i % 8] + '"></i></div></div>';
-      }).join('') : '<div class="empty">' + ikon('savings') + 'Belum ada pemasukan.</div>') + '</div></div>' +
+      }).join('') : '<div class="empty">' + ikon('rp') + 'Belum ada pemasukan.</div>') + '</div></div>' +
       '<div class="grid g21 mt"><div class="card"><div class="card-h"><h3>Transaksi Terbaru</h3><span class="sp"></span><a class="sm" href="#/keuangan">Lihat semua</a></div>' +
       UI.tabel([
         { l: 'Keterangan', judul: true, f: function (r) { return '<div class="row"><span class="tile sm ' + (r.jenis === 'masuk' ? '' : 'ora') + '">' + ikon(r.jenis === 'masuk' ? 'south_west' : 'north_east') + '</span><div class="ell"><b class="ell" style="display:block">' + esc(r.keterangan) + '</b><small class="mut">' + esc(r.kategori) + '</small></div></div>'; } },

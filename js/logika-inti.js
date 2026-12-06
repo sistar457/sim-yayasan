@@ -46,6 +46,7 @@ function logikaInti_(CC) {
     tpl_sk_id: '', tpl_sm_id: '', tpl_sk_bidang: '[]', tpl_sm_bidang: '[]',
     format_no_sk: '{URUT}/SK/YTHM/{BULAN}/{TAHUN}',
     format_no_sm: '{URUT}/SM/{LEMBAGA}/{BULAN}/{TAHUN}',
+    format_niy: '{TAHUN}.{BULAN}.{URUT}',
     qr_aktif: 'YA', qr_service: 'https://quickchart.io/qr?size=240&margin=1&text=',
     url_verifikasi: '', app_url: '',
     unduh_excel: '["superadmin","ketua","bendahara_yayasan","kepsek","bendahara_lembaga"]',
@@ -235,7 +236,7 @@ function logikaInti_(CC) {
 
   CC.me = function (u) {
     return { id: u.id, nama: u.nama, email: u.email, wa: u.wa, peran: u.peran, labelPeran: CC.LABEL_PERAN[u.peran] || u.peran,
-      id_lembaga: u.id_lembaga || '', nama_lembaga: u.id_lembaga ? U.namaLembaga(u.id_lembaga) : 'Yayasan', id_guru: u.id_guru || '', foto: u.foto || '' };
+      id_lembaga: u.id_lembaga || '', nama_lembaga: u.id_lembaga ? U.namaLembaga(u.id_lembaga) : 'Yayasan', id_guru: u.id_guru || '', foto: u.foto || '', niy: CC.niyPengguna(u) };
   };
 
   CC.aksi('auth.boot', {}, function (ctx) {
@@ -362,8 +363,10 @@ function logikaInti_(CC) {
       mapel: U.str(p.mapel, 120), tgl_mulai: U.tglValid(p.tgl_mulai) ? p.tgl_mulai : '', status: p.status === 'Nonaktif' ? 'Nonaktif' : 'Aktif',
       email: email, wa: U.hp08(p.wa), alamat: U.str(p.alamat, 300), pendidikan: U.str(p.pendidikan, 60) };
     if (d.nip && db.all('Guru').some(function (g) { return g.nip === d.nip && g.id !== p.id; })) throw CC.galat('VALIDATION', 'NIP/NUPTK sudah terdaftar.', { nip: 'Sudah terdaftar.' });
-    var id = p.id;
-    if (id) { if (!db.get('Guru', id)) throw CC.galat('NOT_FOUND', 'Guru tidak ditemukan.'); db.update('Guru', id, d); }
+    var id = p.id, lamaG = id ? db.get('Guru', id) : null;
+    if (id && !lamaG) throw CC.galat('NOT_FOUND', 'Guru tidak ditemukan.');
+    d.niy = U.niyDipakai(p.niy, 'G:' + (id || ''), lamaG ? lamaG.niy : '', d.tgl_mulai);
+    if (id) db.update('Guru', id, d);
     else { id = d.id = U.id('GR'); d.dibuat = U.wib().iso; d.foto = ''; db.insert('Guru', [d]); }
     var info = null;
     // sinkronkan akun pengguna guru (bila ada) atau buat akun baru
@@ -371,8 +374,8 @@ function logikaInti_(CC) {
     if (akun) db.update('Pengguna', akun.id, { nama: d.nama, id_lembaga: d.id_lembaga, wa: d.wa || akun.wa, status: d.status === 'Aktif' ? akun.status : 'Nonaktif' });
     else if (p.buat_akun && email) info = CC.buatAkun_(ctx, { nama: d.nama, email: email, wa: d.wa, peran: R.GR, id_lembaga: d.id_lembaga, id_guru: id });
     U.log(ctx, p.id ? 'UBAH_GURU' : 'TAMBAH_GURU', 'Guru:' + id, d.nama, d.id_lembaga);
-    ctx.pesan = 'Data guru tersimpan.' + (info ? ' Akun dibuat.' : '');
-    return { id: id, akun: info };
+    ctx.pesan = 'Data guru tersimpan (NIY ' + d.niy + ').' + (info ? ' Akun dibuat.' : '');
+    return { id: id, akun: info, niy: d.niy };
   });
   CC.aksi('guru.hapus', { roles: [R.SA], tulis: true }, function (ctx, p) {
     var db = CC.env.db, g = db.get('Guru', p.id);
@@ -384,6 +387,68 @@ function logikaInti_(CC) {
     return true;
   });
 
+  /* =========================== NIY (Nomor Induk Yayasan) ===========================
+     Dimiliki setiap guru (tabel Guru) dan setiap pengurus/staf yayasan (akun Pengguna yang tidak terhubung ke data guru).
+     Akun guru memakai NIY dari data gurunya. Format diatur di Pengaturan → Penomoran (format_niy):
+     {TAHUN} {BULAN} = tahun & bulan mulai bertugas, {URUT} = nomor urut yayasan (3 digit, terus naik, tidak dipakai ulang). */
+  var POLA_NIY = /^[A-Za-z0-9][A-Za-z0-9.\/\-]{0,39}$/;
+  /** Peta NIY terpakai (huruf besar) → pemilik 'G:idGuru' / 'U:idPengguna'. */
+  CC.niyTerpakai = function () {
+    var m = {}, db = CC.env.db;
+    db.all('Guru').forEach(function (g) { if (g.niy) m[String(g.niy).toUpperCase()] = 'G:' + g.id; });
+    db.all('Pengguna').forEach(function (u) { if (u.niy && !u.id_guru) m[String(u.niy).toUpperCase()] = 'U:' + u.id; });
+    return m;
+  };
+  /** NIY baru berikutnya. `terpakai` (opsional) dipakai & diperbarui saat membuat banyak NIY sekaligus. */
+  U.niyBaru = function (tglMulai, terpakai) {
+    terpakai = terpakai || CC.niyTerpakai();
+    var fmt = U.set('format_niy') || CC.SETTING_BAWAAN.format_niy, tgl = U.tglValid(tglMulai) ? tglMulai : U.wib().tgl, rx = '', maks = 0;
+    if (fmt.indexOf('{URUT}') < 0) fmt += '.{URUT}';
+    fmt.split(/(\{TAHUN\}|\{BULAN\}|\{URUT\})/).forEach(function (b) {
+      rx += b === '{URUT}' ? '(\\d+)' : b === '{TAHUN}' ? '\\d{4}' : b === '{BULAN}' ? '\\d{2}' : b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    });
+    var re = new RegExp('^' + rx + '$', 'i');
+    Object.keys(terpakai).forEach(function (k) { var m = re.exec(k); if (m && Number(m[1]) > maks) maks = Number(m[1]); });
+    var urut = maks, niy;
+    do {
+      urut++;
+      niy = fmt.replace('{TAHUN}', tgl.slice(0, 4)).replace('{BULAN}', tgl.slice(5, 7)).replace('{URUT}', urut < 1000 ? ('00' + urut).slice(-3) : String(urut));
+    } while (terpakai[niy.toUpperCase()]);
+    terpakai[niy.toUpperCase()] = 'baru';
+    return niy;
+  };
+  /** NIY final saat menyimpan: isian manual (dicek unik) → NIY lama → dibuat otomatis. */
+  U.niyDipakai = function (isian, pemilik, lama, tglMulai) {
+    var niy = U.str(isian, 40).replace(/\s+/g, '');
+    if (!niy) return lama || U.niyBaru(tglMulai);
+    if (!POLA_NIY.test(niy)) throw CC.galat('VALIDATION', 'NIY hanya boleh berisi huruf, angka, titik, garis miring, atau tanda hubung.', { niy: 'Format tidak valid.' });
+    var milik = CC.niyTerpakai()[niy.toUpperCase()];
+    if (milik && milik !== pemilik) throw CC.galat('VALIDATION', 'NIY ' + niy + ' sudah dipakai orang lain.', { niy: 'Sudah dipakai.' });
+    return niy;
+  };
+  /** NIY yang berlaku untuk sebuah akun (akun guru → NIY data gurunya). */
+  CC.niyPengguna = function (u) {
+    if (u.id_guru) { var g = CC.env.db.get('Guru', u.id_guru); return g ? g.niy || '' : ''; }
+    return u.niy || '';
+  };
+  /** Isi NIY yang masih kosong (urut senioritas: tanggal mulai tugas / tanggal dibuat). Aman diulang. */
+  CC.lengkapiNiy = function () {
+    var db = CC.env.db, t = CC.niyTerpakai(), n = { guru: 0, pengurus: 0 };
+    var tglDari = function (r) { return String(r.tgl_mulai || r.dibuat || '').slice(0, 10); };
+    var urut = function (a, b) { return tglDari(a) < tglDari(b) ? -1 : tglDari(a) > tglDari(b) ? 1 : 0; };
+    db.all('Guru').filter(function (g) { return g.id && !g.niy; }).sort(urut)
+      .forEach(function (g) { db.update('Guru', g.id, { niy: U.niyBaru(tglDari(g), t) }); n.guru++; });
+    db.all('Pengguna').filter(function (u) { return u.id && !u.niy && !u.id_guru; }).sort(urut)
+      .forEach(function (u) { db.update('Pengguna', u.id, { niy: U.niyBaru(tglDari(u), t) }); n.pengurus++; });
+    return n;
+  };
+  CC.aksi('niy.lengkapi', { roles: [R.SA], tulis: true }, function (ctx) {
+    var n = CC.lengkapiNiy();
+    U.log(ctx, 'LENGKAPI_NIY', 'NIY', n.guru + ' guru, ' + n.pengurus + ' pengurus');
+    ctx.pesan = n.guru + n.pengurus ? 'NIY dibuat untuk ' + n.guru + ' guru dan ' + n.pengurus + ' pengurus.' : 'Semua guru & pengurus sudah memiliki NIY.';
+    return n;
+  });
+
   /* =========================== PENGGUNA =========================== */
   CC.buatAkun_ = function (ctx, d) {
     var db = CC.env.db, env = CC.env;
@@ -391,15 +456,18 @@ function logikaInti_(CC) {
     if (db.all('Pengguna').some(function (u) { return String(u.email).toLowerCase() === d.email; })) throw CC.galat('VALIDATION', 'Email sudah dipakai akun lain.', { email: 'Sudah dipakai.' });
     var sandi = d.sandi || U.sandiAcak(), salt = env.uuid();
     var row = { id: U.id('USR'), nama: d.nama, email: d.email, wa: U.hp08(d.wa), peran: d.peran, id_lembaga: d.id_lembaga || '', id_guru: d.id_guru || '',
-      status: 'Aktif', pass_hash: env.hashPass(sandi, salt), pass_salt: salt, wajib_ganti: 'YA', foto: '', login_terakhir: '', sesi_mulai: '', dibuat: U.wib().iso };
+      status: 'Aktif', pass_hash: env.hashPass(sandi, salt), pass_salt: salt, wajib_ganti: 'YA', foto: '', login_terakhir: '', sesi_mulai: '', dibuat: U.wib().iso,
+      niy: d.id_guru ? '' : (d.niy || U.niyBaru()) };
     db.insert('Pengguna', [row]);
     CC.kirimNotif && CC.kirimNotif('AKUN_DIBUAT', { nama: row.nama, hp: row.wa, email: row.email },
       { email: row.email, sandi: sandi, peran: CC.LABEL_PERAN[row.peran] }, row.id);
     return { id: row.id, email: row.email, sandi: sandi };
   };
   CC.aksi('pengguna.list', { roles: [R.SA] }, function () {
+    var niyGuru = {};
+    CC.env.db.all('Guru').forEach(function (g) { niyGuru[g.id] = g.niy || ''; });
     return CC.env.db.all('Pengguna').map(function (u) {
-      return { id: u.id, nama: u.nama, email: u.email, wa: u.wa, peran: u.peran, labelPeran: CC.LABEL_PERAN[u.peran], id_lembaga: u.id_lembaga,
+      return { id: u.id, niy: u.id_guru ? niyGuru[u.id_guru] || '' : u.niy || '', nama: u.nama, email: u.email, wa: u.wa, peran: u.peran, labelPeran: CC.LABEL_PERAN[u.peran], id_lembaga: u.id_lembaga,
         nama_lembaga: u.id_lembaga ? U.singkatLembaga(u.id_lembaga) : 'Yayasan', id_guru: u.id_guru, status: u.status, login_terakhir: u.login_terakhir };
     }).sort(function (a, b) { return a.nama < b.nama ? -1 : 1; });
   });
@@ -417,6 +485,7 @@ function logikaInti_(CC) {
       if (lama.id === ctx.u.id && (d.peran !== R.SA || d.status !== 'Aktif')) throw CC.galat('VALIDATION', 'Anda tidak dapat menurunkan peran atau menonaktifkan akun sendiri.');
       if (!U.emailValid(email)) throw CC.galat('VALIDATION', 'Format email tidak valid.', { email: 'Format email tidak valid.' });
       if (db.all('Pengguna').some(function (u) { return u.email.toLowerCase() === email && u.id !== p.id; })) throw CC.galat('VALIDATION', 'Email sudah dipakai akun lain.', { email: 'Sudah dipakai.' });
+      d.niy = d.id_guru ? '' : U.niyDipakai(p.niy, 'U:' + p.id, lama.id_guru ? '' : lama.niy, '');   // akun guru memakai NIY data gurunya
       db.update('Pengguna', p.id, d);
       if (d.peran === R.KS && d.id_lembaga) db.update('Lembaga', d.id_lembaga, { kepala: d.nama });
       U.log(ctx, 'UBAH_PENGGUNA', 'Pengguna:' + p.id, d.nama + ' (' + d.peran + ')');
@@ -425,6 +494,7 @@ function logikaInti_(CC) {
     }
     d.sandi = p.sandi ? String(p.sandi) : '';
     if (d.sandi) U.cekSandiKuat(d.sandi);
+    if (!d.id_guru) d.niy = U.niyDipakai(p.niy, 'U:', '', '');
     var info = CC.buatAkun_(ctx, d);
     if (d.peran === R.KS && d.id_lembaga) db.update('Lembaga', d.id_lembaga, { kepala: d.nama });
     U.log(ctx, 'TAMBAH_PENGGUNA', 'Pengguna:' + info.id, d.nama + ' (' + d.peran + ')');

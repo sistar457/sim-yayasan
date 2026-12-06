@@ -75,9 +75,9 @@
       var gambar = function () {
         var semua = S.semua;
         var cq = filter.cari.toLowerCase();
-        var rows = semua.filter(function (g) { return (!filter.status || g.status === filter.status) && (!cq || (g.nama + ' ' + g.nip + ' ' + g.mapel + ' ' + g.jabatan).toLowerCase().indexOf(cq) >= 0); });
+        var rows = semua.filter(function (g) { return (!filter.status || g.status === filter.status) && (!cq || (g.nama + ' ' + g.nip + ' ' + (g.niy || '') + ' ' + g.mapel + ' ' + g.jabatan).toLowerCase().indexOf(cq) >= 0); });
         $('#tblGuru', isi).innerHTML = UI.tabel([
-          { l: 'Nama', judul: true, f: function (g) { return '<div class="row"><span class="ava sm">' + esc(UI.inisial(g.nama)) + '</span><div class="ell"><b>' + esc(g.nama) + '</b><div class="xs mut">' + esc(g.nip || 'NIP/NUPTK -') + '</div></div></div>'; } },
+          { l: 'Nama', judul: true, f: function (g) { return '<div class="row"><span class="ava sm">' + esc(UI.inisial(g.nama)) + '</span><div class="ell"><b>' + esc(g.nama) + '</b><div class="xs mut">NIY ' + esc(g.niy || '-') + (g.nip ? ' · ' + esc(g.nip) : '') + '</div></div></div>'; } },
           { l: 'Lembaga', k: 'nama_lembaga' }, { l: 'Jabatan', k: 'jabatan' }, { l: 'Mapel', k: 'mapel', sembunyiHP: true }, { l: 'WhatsApp', k: 'wa', sembunyiHP: true },
           { l: 'Akun', f: function (g) { return g.punya_akun ? UI.st(g.status_akun === 'Aktif' ? 'Aktif' : 'Nonaktif') : '<span class="st st-mut">Belum ada</span>'; } },
           { l: 'Status', f: function (g) { return UI.st(g.status); } },
@@ -96,7 +96,7 @@
         });
       };
       if (!$('#tblGuru', isi)) {
-        isi.innerHTML = '<div class="card"><div class="toolbar"><label class="cari">' + ikon('search') + '<input placeholder="Cari nama, NIP, mapel…" data-cari value="' + esc(filter.cari) + '"></label>' +
+        isi.innerHTML = '<div class="card"><div class="toolbar"><label class="cari">' + ikon('search') + '<input placeholder="Cari nama, NIY, NIP, mapel…" data-cari value="' + esc(filter.cari) + '"></label>' +
           (App.yayasan() ? '<select class="in" data-fl>' + App.opsiLembaga(q.l) + '</select>' : '') + '<select class="in" data-fs>' + opsi([{ v: 'Aktif', l: 'Aktif' }, { v: 'Nonaktif', l: 'Nonaktif' }, { v: '', l: 'Semua status' }], filter.status) + '</select>' +
           '<span class="mut sm" id="jml"></span><span class="sp"></span>' + (sa() ? '<button class="btn" data-baru>' + ikon('person_add') + 'Tambah Guru</button>' : '') + '</div><div id="tblGuru"></div></div>';
         $('[data-cari]', isi).addEventListener('input', UI.debounce(function (e) { filter.cari = e.target.value.trim(); gambar(); }, 120));
@@ -112,6 +112,7 @@
     g = g || {};
     UI.modal({ judul: g.id ? 'Ubah Data Guru' : 'Tambah Guru', ikon: 'badge', ukuran: 'lebar', isi: '<form class="frm">' +
       fld('Nama lengkap', '<input name="nama" value="' + esc(g.nama || '') + '">', { wajib: true }) + fld('NIP / NUPTK', '<input name="nip" inputmode="numeric" value="' + esc(g.nip || '') + '">') +
+      fld('NIY (Nomor Induk Yayasan)', '<input name="niy" value="' + esc(g.niy || '') + '" placeholder="Otomatis">', { hint: g.id ? 'Ubah hanya bila perlu; harus unik.' : 'Kosongkan = dibuat otomatis dari tanggal mulai tugas.' }) +
       fld('Lembaga', '<select name="id_lembaga">' + App.opsiLembaga(g.id_lembaga || ctx.q.l, 'Pilih lembaga') + '</select>', { wajib: true }) +
       fld('Jenis kelamin', '<select name="jk">' + opsi([{ v: 'L', l: 'Laki-laki' }, { v: 'P', l: 'Perempuan' }], g.jk || 'L') + '</select>') +
       fld('Jabatan', '<input name="jabatan" list="dlJab" value="' + esc(g.jabatan || 'Guru Mapel') + '"><datalist id="dlJab"><option>Guru Mapel</option><option>Wali Kelas</option><option>Guru Kelas</option><option>Wakil Kepala Sekolah</option><option>Operator</option><option>Tenaga Kependidikan</option></datalist>', { wajib: true }) +
@@ -135,12 +136,12 @@
   function tabPengguna(ctx, isi) {
     ctx.lihat('pengguna.list', {}, function (semua) {
       var f = { cari: '', peran: '' };
-      isi.innerHTML = '<div class="card"><div class="toolbar"><label class="cari">' + ikon('search') + '<input placeholder="Cari nama / email…" data-cari></label><select class="in" data-fp>' + opsi(PERAN, '', 'Semua peran') + '</select><span class="sp"></span>' +
+      isi.innerHTML = '<div class="card"><div class="toolbar"><label class="cari">' + ikon('search') + '<input placeholder="Cari nama, email, NIY…" data-cari></label><select class="in" data-fp>' + opsi(PERAN, '', 'Semua peran') + '</select><span class="sp"></span>' +
         '<button class="btn" data-baru>' + ikon('person_add') + 'Tambah Pengguna</button></div><div id="tbl"></div></div>';
       var gambar = function () {
-        var cq = f.cari.toLowerCase(), rows = semua.filter(function (u) { return (!f.peran || u.peran === f.peran) && (!cq || (u.nama + ' ' + u.email).toLowerCase().indexOf(cq) >= 0); });
+        var cq = f.cari.toLowerCase(), rows = semua.filter(function (u) { return (!f.peran || u.peran === f.peran) && (!cq || (u.nama + ' ' + u.email + ' ' + (u.niy || '')).toLowerCase().indexOf(cq) >= 0); });
         $('#tbl', isi).innerHTML = UI.tabel([
-          { l: 'Nama', judul: true, f: function (u) { return '<div class="row"><span class="ava sm">' + esc(UI.inisial(u.nama)) + '</span><div class="ell"><b>' + esc(u.nama) + '</b><div class="xs mut">' + esc(u.email) + '</div></div></div>'; } },
+          { l: 'Nama', judul: true, f: function (u) { return '<div class="row"><span class="ava sm">' + esc(UI.inisial(u.nama)) + '</span><div class="ell"><b>' + esc(u.nama) + '</b><div class="xs mut">' + esc(u.email) + (u.niy ? ' · NIY ' + esc(u.niy) : '') + '</div></div></div>'; } },
           { l: 'Peran', f: function (u) { return '<span class="st st-info">' + esc(u.labelPeran) + '</span>'; } }, { l: 'Lembaga', k: 'nama_lembaga' }, { l: 'WhatsApp', k: 'wa', sembunyiHP: true },
           { l: 'Login terakhir', f: function (u) { return u.login_terakhir ? UI.relatif(u.login_terakhir) : '<span class="mut">Belum pernah</span>'; } }, { l: 'Status', f: function (u) { return UI.st(u.status); } },
           { l: '', kelas: 'aksi', f: function (u) { return '<button class="btn sm ghost" data-menu="' + esc(u.id) + '">' + ikon('more_horiz') + '</button>'; } }
@@ -178,6 +179,7 @@
       fld('WhatsApp', '<input name="wa" inputmode="tel" value="' + esc(u.wa || '') + '">') + fld('Peran', '<select name="peran">' + opsi(PERAN, u.peran, 'Pilih peran') + '</select>', { wajib: true }) +
       fld('Lembaga', '<select name="id_lembaga">' + App.opsiLembaga(u.id_lembaga, 'Pilih lembaga') + '</select>', { id: 'wL' }) +
       fld('Data guru', '<select name="id_guru"><option value="">Memuat…</option></select>', { id: 'wG', full: true, hint: 'Hubungkan akun ke data guru agar bisa absen & menerima surat.' }) +
+      fld('NIY (Nomor Induk Yayasan)', '<input name="niy" value="' + esc(u.id_guru ? '' : u.niy || '') + '" placeholder="Otomatis">', { id: 'wN', hint: 'Untuk pengurus/staf yayasan. Kosongkan = otomatis. Akun guru memakai NIY data gurunya.' }) +
       fld('Status', '<select name="status">' + opsi(['Aktif', 'Nonaktif'], u.status || 'Aktif') + '</select>') +
       (u.id ? '' : fld('Sandi awal (opsional)', '<input name="sandi" type="text" autocomplete="off" placeholder="Kosongkan = dibuat acak">')) + '</form>',
       tombol: [{ label: 'Batal' }, { label: 'Simpan', ikon: 'save', aksi: function (mm) {
@@ -187,7 +189,7 @@
     var f = $('form', m.isi), selP = $('[name=peran]', f), selL = $('[name=id_lembaga]', f), selG = $('[name=id_guru]', f);
     var atur = function () {
       var p = selP.value, butuhL = ['kepsek', 'bendahara_lembaga', 'guru'].indexOf(p) >= 0;
-      $('#wL', f).classList.toggle('hide', !butuhL); $('#wG', f).classList.toggle('hide', p !== 'guru');
+      $('#wL', f).classList.toggle('hide', !butuhL); $('#wG', f).classList.toggle('hide', p !== 'guru'); $('#wN', f).classList.toggle('hide', p === 'guru');
       if (p === 'guru') API.Data.ambil('guru.list', selL.value ? { id_lembaga: selL.value } : {}).then(function (gs) {
         selG.innerHTML = opsi(gs.filter(function (g) { return g.status === 'Aktif' && (!g.punya_akun || g.id === u.id_guru); }).map(function (g) { return { v: g.id, l: g.nama + ' — ' + g.nama_lembaga }; }), u.id_guru, 'Pilih guru');
       });

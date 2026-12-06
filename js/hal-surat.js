@@ -45,7 +45,7 @@
         $('#ring', isi).innerHTML = ['Terbit', 'Antri', 'Gagal', 'Ditarik'].filter(function (s) { return hit[s]; }).map(function (s) { return UI.st(s).replace('</span>', ' · ' + hit[s] + '</span>'); }).join('');
         $('#tbl', isi).innerHTML = UI.tabel([
           { l: 'Nomor', judul: true, f: function (r) { return r.no_surat ? '<b>' + esc(r.no_surat) + '</b>' : '<span class="mut">(menunggu nomor)</span>'; } },
-          { l: 'Guru', f: function (r) { return '<b>' + esc(r.nama_guru) + '</b><div class="xs mut">' + esc(r.nip || '') + '</div>'; } }, { l: 'Lembaga', k: 'nama_lembaga' },
+          { l: 'Guru', f: function (r) { return '<b>' + esc(r.nama_guru) + '</b><div class="xs mut">' + esc([r.niy ? 'NIY ' + r.niy : '', r.nip].filter(Boolean).join(' · ')) + '</div>'; } }, { l: 'Lembaga', k: 'nama_lembaga' },
           jenis === 'SK' ? { l: 'Jabatan', k: 'jabatan' } : { l: 'Mapel / Kelas', f: function (r) { return esc(r.mapel || '-') + (r.kelas ? '<div class="xs mut">Kelas ' + esc(r.kelas) + (r.jam_per_minggu ? ' · ' + esc(r.jam_per_minggu) + ' JP' : '') + '</div>' : ''); } },
           { l: jenis === 'SK' ? 'Berlaku' : 'Tahun Ajaran', f: function (r) { return jenis === 'SK' ? UI.tgl(r.tgl_berlaku, true) + (r.tgl_berakhir ? ' – ' + UI.tgl(r.tgl_berakhir, true) : '') : esc(r.tahun_ajaran); } },
           { l: 'Status', f: function (r) { return UI.st(r.status) + (r.status === 'Gagal' && r.catatan ? '<div class="xs" style="color:var(--danger);max-width:220px">' + esc(r.catatan) + '</div>' : ''); } },

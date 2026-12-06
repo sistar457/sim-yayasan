@@ -129,5 +129,7 @@ function isiDataContoh_(CC) {
     { id: nid('LOG') + 'a', waktu: now.tgl + ' 07:14:00', id_pengguna: '', nama: guru[0] ? guru[0].nama : 'Guru', peran: 'guru', aksi: 'ABSEN_MASUK', entitas: '', detail: (guru[0] ? guru[0].nama : '') + ' masuk 07:14 · 28 m', id_lembaga: guru[0] ? guru[0].id_lembaga : '' },
     { id: nid('LOG') + 'b', waktu: U.wib(env.now().getTime() - 86400e3).iso, id_pengguna: '', nama: 'Bendahara SMP', peran: 'bendahara_lembaga', aksi: 'SETOR_DANA', entitas: '', detail: 'SMP ISLAM TARBIYATUL HUDA setor Rp 2.400.000', id_lembaga: lembaga[3] ? lembaga[3].id : '' }
   ]);
+  // NIY untuk guru & akun contoh (dan data asli yang belum punya)
+  var nNiy = CC.lengkapiNiy(); hasil.niy = nNiy.guru + nNiy.pengurus;
   return hasil;
 }

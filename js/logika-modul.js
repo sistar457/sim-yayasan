@@ -417,7 +417,7 @@ function logikaModul_(CC) {
 
   /* =========================== SURAT: SK PENGANGKATAN & SURAT MENGAJAR =========================== */
   var TABEL_SURAT = { SK: 'SK_Pengangkatan', SM: 'Surat_Mengajar' };
-  CC.KUNCI_SISTEM_SURAT = ['NOMOR', 'KODE_VERIFIKASI', 'URL_VERIFIKASI', 'NAMA_GURU', 'NIP', 'JENIS_KELAMIN', 'JABATAN', 'PENDIDIKAN', 'ALAMAT_GURU', 'LEMBAGA', 'JENJANG',
+  CC.KUNCI_SISTEM_SURAT = ['NOMOR', 'KODE_VERIFIKASI', 'URL_VERIFIKASI', 'NAMA_GURU', 'NIP', 'NIY', 'JENIS_KELAMIN', 'JABATAN', 'PENDIDIKAN', 'ALAMAT_GURU', 'LEMBAGA', 'JENJANG',
     'ALAMAT_LEMBAGA', 'KEPALA_SEKOLAH', 'TGL_MULAI', 'TGL_BERLAKU', 'TGL_BERAKHIR', 'TAHUN_AJARAN', 'MAPEL', 'KELAS', 'JAM_PER_MINGGU', 'TANGGAL', 'TAHUN',
     'BULAN_ROMAWI', 'KOTA', 'NAMA_YAYASAN', 'ALAMAT_YAYASAN', 'KETUA_YAYASAN', 'SEKRETARIS_YAYASAN', 'LOGO', 'QR'];
 
@@ -439,7 +439,7 @@ function logikaModul_(CC) {
     var g = db().get('Guru', r.id_guru) || {}, l = U.lembaga(r.id_lembaga) || {}, now = U.wib(), isian = U.json(r.isian, {});
     var d = {
       NOMOR: r.no_surat, KODE_VERIFIKASI: r.kode_verifikasi, URL_VERIFIKASI: CC.urlVerifikasi(r.kode_verifikasi),
-      NAMA_GURU: g.nama || '', NIP: g.nip || '-', JENIS_KELAMIN: g.jk === 'P' ? 'Perempuan' : 'Laki-laki', JABATAN: r.jabatan || g.jabatan || '',
+      NAMA_GURU: g.nama || '', NIP: g.nip || '-', NIY: g.niy || '-', JENIS_KELAMIN: g.jk === 'P' ? 'Perempuan' : 'Laki-laki', JABATAN: r.jabatan || g.jabatan || '',
       PENDIDIKAN: g.pendidikan || '-', ALAMAT_GURU: g.alamat || '-', LEMBAGA: l.nama || '', JENJANG: l.jenjang || '', ALAMAT_LEMBAGA: l.alamat || '',
       KEPALA_SEKOLAH: l.kepala || '', TGL_MULAI: U.tglIndo(g.tgl_mulai) || '-', TGL_BERLAKU: U.tglIndo(r.tgl_berlaku), TGL_BERAKHIR: r.tgl_berakhir ? U.tglIndo(r.tgl_berakhir) : 'selesai masa tugas',
       TAHUN_AJARAN: r.tahun_ajaran || U.set('tahun_ajaran'), MAPEL: r.mapel || g.mapel || '', KELAS: r.kelas || '', JAM_PER_MINGGU: r.jam_per_minggu || '',
@@ -502,10 +502,10 @@ function logikaModul_(CC) {
       return (!idL || r.id_lembaga === idL) && (!p.status || r.status === p.status) && (!p.tahun_ajaran || r.tahun_ajaran === p.tahun_ajaran);
     }).map(function (r) {
       var g = nama[r.id_guru] || {};
-      return { id: r.id, no_surat: r.no_surat, id_guru: r.id_guru, nama_guru: g.nama || '-', nip: g.nip || '', id_lembaga: r.id_lembaga, nama_lembaga: U.singkatLembaga(r.id_lembaga),
+      return { id: r.id, no_surat: r.no_surat, id_guru: r.id_guru, nama_guru: g.nama || '-', nip: g.nip || '', niy: g.niy || '', id_lembaga: r.id_lembaga, nama_lembaga: U.singkatLembaga(r.id_lembaga),
         jabatan: r.jabatan || g.jabatan, tgl_berlaku: r.tgl_berlaku, tgl_berakhir: r.tgl_berakhir, tahun_ajaran: r.tahun_ajaran, mapel: r.mapel, kelas: r.kelas,
         jam_per_minggu: r.jam_per_minggu, status: r.status, catatan: r.catatan, ada_pdf: !!r.link_pdf, terbit: r.terbit, dibuat: r.dibuat, kode_verifikasi: r.kode_verifikasi };
-    }).filter(function (r) { return cocokCari(r, ['no_surat', 'nama_guru', 'nip', 'jabatan', 'mapel'], p.cari); })
+    }).filter(function (r) { return cocokCari(r, ['no_surat', 'nama_guru', 'nip', 'niy', 'jabatan', 'mapel'], p.cari); })
       .sort(function (a, b) { return (a.dibuat || '') < (b.dibuat || '') ? 1 : -1; });
   }
   function kodeVerif() { return (CC.env.uuid() + CC.env.uuid()).replace(/-/g, '').slice(0, 20).toUpperCase(); }
@@ -617,7 +617,7 @@ function logikaModul_(CC) {
     var g = db().get('Guru', temu.id_guru) || {};
     return { ditemukan: true, jenis: jenis === 'SK' ? 'SK Pengangkatan' : 'Surat Keterangan Mengajar', no_surat: temu.no_surat,
       status: temu.status === 'Terbit' ? 'SAH' : temu.status === 'Ditarik' ? 'DITARIK' : 'BELUM TERBIT', catatan: temu.status === 'Ditarik' ? temu.catatan : '',
-      nama_guru: g.nama || '-', nip: g.nip ? String(g.nip).replace(/^(.{4}).*(.{3})$/, '$1••••••$2') : '-', jabatan: temu.jabatan || g.jabatan, lembaga: U.namaLembaga(temu.id_lembaga),
+      nama_guru: g.nama || '-', nip: g.nip ? String(g.nip).replace(/^(.{4}).*(.{3})$/, '$1••••••$2') : '-', niy: g.niy || '-', jabatan: temu.jabatan || g.jabatan, lembaga: U.namaLembaga(temu.id_lembaga),
       tahun_ajaran: temu.tahun_ajaran || '', mapel: temu.mapel || '', tgl_berlaku: U.tglIndo(temu.tgl_berlaku), tgl_berakhir: temu.tgl_berakhir ? U.tglIndo(temu.tgl_berakhir) : '',
       terbit: temu.terbit ? U.tglIndo(temu.terbit) : '', penerbit: U.set('nama_yayasan') };
   });
@@ -760,7 +760,7 @@ function logikaModul_(CC) {
       if (['jam_masuk', 'batas_terlambat', 'jam_pulang'].indexOf(k) >= 0 && !POLA_JAM.test(v)) f[k] = 'Format jam HH:MM';
       if ((k === 'unduh_excel' || k === 'unduh_pdf') && !Array.isArray(U.json(v, null))) f[k] = 'Format tidak valid';
       if (k === 'hari_kerja' && !/^[0-6](,[0-6])*$/.test(v)) f[k] = 'Pilih minimal satu hari';
-      if ((k === 'format_no_sk' || k === 'format_no_sm') && v.indexOf('{URUT}') < 0) f[k] = 'Harus memuat {URUT}';
+      if ((k === 'format_no_sk' || k === 'format_no_sm' || k === 'format_niy') && v.indexOf('{URUT}') < 0) f[k] = 'Harus memuat {URUT}';
       if (k === 'tahun_ajaran' && !/^\d{4}\/\d{4}$/.test(v)) f[k] = 'Contoh 2026/2027';
       if (/^kategori_/.test(k) && !v) f[k] = 'Minimal satu kategori';
       ubah.push([k, v]);
@@ -942,6 +942,7 @@ function logikaModul_(CC) {
     var urutan = Object.keys(PETA_IMPOR).filter(function (s) { return sheets.indexOf(s) >= 0; });  // master dulu
     var kerja = function () {
       var laporan = {}, peringatan = [];
+      var niyT = CC.niyTerpakai();
       var petaNamaL = {}; db().all('Lembaga').forEach(function (l) { petaNamaL[String(l.nama).toUpperCase()] = l.id; if (l.singkatan) petaNamaL[String(l.singkatan).toUpperCase()] = l.id; });
       urutan.forEach(function (s) {
         var cfg = PETA_IMPOR[s], kolom = CC.env.kolom(s), sumberRows = p.baris ? [].concat(p.baris) : sumber.baca(s);
@@ -970,6 +971,10 @@ function logikaModul_(CC) {
           var row = {}; kolom.forEach(function (c) { row[c] = o[c] !== undefined ? o[c] : ''; });
           if (!row.id) row.id = U.id(s.slice(0, 3).toUpperCase());
           if (s === 'Guru' && !row.status) row.status = 'Aktif';
+          if (s === 'Guru' && row.niy) {             // NIY dari data lama dipakai bila belum bentrok
+            var kn = String(row.niy).toUpperCase().trim();
+            if (niyT[kn]) { if (peringatan.length < 30) peringatan.push('Guru ' + row.nama + ': NIY ' + row.niy + ' sudah dipakai, dibuatkan NIY baru.'); row.niy = ''; } else niyT[kn] = 'impor';
+          }
           if (s === 'Lembaga' && !row.aktif) row.aktif = 'YA';
           if (s === 'Lokasi_Lembaga' && !row.aktif) row.aktif = 'YA';
           if ((s === 'Keuangan_Lembaga') && !row.status) row.status = 'Terverifikasi';
@@ -980,6 +985,7 @@ function logikaModul_(CC) {
         });
         if (!dry && baru.length) db().insert(s, baru);
       });
+      if (!dry && laporan.Guru && laporan.Guru.ditambah) CC.lengkapiNiy();   // guru impor tanpa NIY → dibuatkan
       if (!dry) U.log(ctx, 'IMPOR_DATA', 'Impor', JSON.stringify(laporan).slice(0, 280));
       return { dryRun: dry, laporan: laporan, peringatan: peringatan, sumber: sumber ? sumber.nama : 'Tempel data' };
     };

@@ -7,7 +7,7 @@
   var Hal = window.Hal = window.Hal || {}, $ = UI.$, $$ = UI.$$, esc = UI.esc, ikon = UI.ikon, fld = UI.fld, opsi = UI.opsi;
   var TAB = [['identitas', 'Identitas', 'badge'], ['akademik', 'Akademik & Absensi', 'event'], ['surat', 'Template Surat', 'description'], ['akses', 'Hak Unduh & Kategori', 'admin_panel_settings'], ['impor', 'Impor Data', 'move_to_inbox'], ['demo', 'Mode Demo', 'science'], ['log', 'Log Aktivitas', 'history']];
   var PERAN = [['superadmin', 'Super Admin'], ['ketua', 'Ketua Yayasan'], ['bendahara_yayasan', 'Bendahara Yayasan'], ['kepsek', 'Kepala Sekolah'], ['bendahara_lembaga', 'Bendahara Lembaga'], ['guru', 'Guru']];
-  var SISTEM = ['NOMOR', 'NAMA_GURU', 'NIP', 'JABATAN', 'PENDIDIKAN', 'ALAMAT_GURU', 'LEMBAGA', 'JENJANG', 'ALAMAT_LEMBAGA', 'KEPALA_SEKOLAH', 'TGL_MULAI', 'TGL_BERLAKU', 'TGL_BERAKHIR', 'TAHUN_AJARAN',
+  var SISTEM = ['NOMOR', 'NAMA_GURU', 'NIY', 'NIP', 'JABATAN', 'PENDIDIKAN', 'ALAMAT_GURU', 'LEMBAGA', 'JENJANG', 'ALAMAT_LEMBAGA', 'KEPALA_SEKOLAH', 'TGL_MULAI', 'TGL_BERLAKU', 'TGL_BERAKHIR', 'TAHUN_AJARAN',
     'MAPEL', 'KELAS', 'JAM_PER_MINGGU', 'TANGGAL', 'TAHUN', 'BULAN_ROMAWI', 'KOTA', 'NAMA_YAYASAN', 'ALAMAT_YAYASAN', 'KETUA_YAYASAN', 'SEKRETARIS_YAYASAN', 'KODE_VERIFIKASI', 'URL_VERIFIKASI', 'LOGO', 'QR'];
 
   Hal.pengaturan = {
@@ -98,13 +98,19 @@
         '<div class="card mt"><div class="card-h"><h3>' + ikon('tag') + ' Penomoran & QR</h3></div><form class="frm" data-f>' +
         fld('Format nomor SK', inp('format_no_sk', n.format_no_sk), { hint: 'Penanda: {URUT} {BULAN} (romawi) {TAHUN} {LEMBAGA}' }) + fld('Format nomor Surat Mengajar', inp('format_no_sm', n.format_no_sm), { hint: 'Nomor urut otomatis per tahun, tanpa bentrok' }) +
         '<div class="fld"><span>QR verifikasi di surat</span><label class="row" style="height:44px"><span class="sw"><input type="checkbox" data-qr' + (n.qr_aktif === 'YA' ? ' checked' : '') + '><i></i></span><small class="mut">QR menuju halaman verifikasi publik</small></label></div>' +
-        fld('Layanan gambar QR', inp('qr_service', n.qr_service)) + '<div class="full row"><span class="sp"></span><button class="btn" data-s>' + ikon('save') + 'Simpan</button></div></form></div>' +
+        fld('Layanan gambar QR', inp('qr_service', n.qr_service)) +
+        fld('Format NIY (Nomor Induk Yayasan)', inp('format_niy', n.format_niy), { hint: '{TAHUN} {BULAN} = mulai bertugas, {URUT} = nomor urut yayasan. Hanya berlaku untuk NIY baru.' }) +
+        '<div class="full row wrap"><button class="btn ghost" type="button" data-niy>' + ikon('badge') + 'Lengkapi NIY yang kosong</button><span class="sp"></span><button class="btn" data-s>' + ikon('save') + 'Simpan</button></div></form></div>' +
         '<div class="card mt"><div class="card-h"><h3>' + ikon('data_object') + ' Placeholder otomatis</h3><span class="sp"></span><small class="mut">Klik untuk menyalin</small></div><p class="sm mut" style="margin-top:0">Tulis di template Google Docs dengan format <code>{{NAMA}}</code>. Placeholder di bawah diisi sistem; placeholder lain otomatis menjadi isian formulir setelah dipindai. Tanda tangan dibubuhkan manual setelah dicetak.</p><div class="chips" style="flex-wrap:wrap">' +
         SISTEM.map(function (k) { return '<button class="chip" data-salin="{{' + k + '}}">{{' + k + '}}</button>'; }).join('') + '</div></div>';
       $$('[data-salin]', isi).forEach(function (b) { b.onclick = function () { UI.salin(b.getAttribute('data-salin')); }; });
       $$('.sw i', isi).forEach(function (i) { i.onclick = function (e) { e.preventDefault(); i.previousElementSibling.checked = !i.previousElementSibling.checked; }; });
       var f = $('[data-f]', isi); f.onsubmit = function (e) { e.preventDefault(); };
       $('[data-s]', isi).onclick = function () { var d = UI.nilaiForm(f); d.qr_aktif = $('[data-qr]', isi).checked ? 'YA' : 'TIDAK'; simpan(ctx, f, d, this); };
+      $('[data-niy]', isi).onclick = function () {
+        var b = this; UI.sibuk(b, true);
+        ctx.tulis('niy.lengkapi', {}, [['guru.list', {}], ['pengguna.list', {}]]).then(function () { UI.sibuk(b, false); App.segarkanBoot(true); }, function (er) { UI.sibuk(b, false); UI.galat(er); });
+      };
       $$('[data-j]', isi).forEach(function (kartu) {
         var j = kartu.getAttribute('data-j'), sesudah = [['tpl.info', {}]];
         var sel = function (a) { return $('[data-' + a + ']', kartu); };

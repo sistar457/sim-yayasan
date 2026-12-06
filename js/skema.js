@@ -8,8 +8,8 @@
 var SKEMA = {
   Pengaturan: ['id', 'nilai', 'keterangan'],
   Lembaga: ['id', 'nama', 'singkatan', 'jenjang', 'kepala', 'alamat', 'telepon', 'email', 'folder_id', 'aktif', 'dibuat'],
-  Pengguna: ['id', 'nama', 'email', 'wa', 'peran', 'id_lembaga', 'id_guru', 'status', 'pass_hash', 'pass_salt', 'wajib_ganti', 'foto', 'login_terakhir', 'sesi_mulai', 'dibuat'],
-  Guru: ['id', 'nip', 'nama', 'jk', 'id_lembaga', 'jabatan', 'mapel', 'tgl_mulai', 'status', 'email', 'wa', 'alamat', 'pendidikan', 'foto', 'dibuat'],
+  Pengguna: ['id', 'nama', 'email', 'wa', 'peran', 'id_lembaga', 'id_guru', 'status', 'pass_hash', 'pass_salt', 'wajib_ganti', 'foto', 'login_terakhir', 'sesi_mulai', 'dibuat', 'niy'],
+  Guru: ['id', 'nip', 'nama', 'jk', 'id_lembaga', 'jabatan', 'mapel', 'tgl_mulai', 'status', 'email', 'wa', 'alamat', 'pendidikan', 'foto', 'dibuat', 'niy'],
   SK_Pengangkatan: ['id', 'no_surat', 'kode_verifikasi', 'id_guru', 'id_lembaga', 'jabatan', 'tgl_berlaku', 'tgl_berakhir', 'status', 'link_pdf', 'isian', 'data_isian', 'catatan', 'percobaan', 'dibuat_oleh', 'dibuat', 'terbit'],
   Surat_Mengajar: ['id', 'no_surat', 'kode_verifikasi', 'id_guru', 'id_lembaga', 'tahun_ajaran', 'jabatan', 'mapel', 'kelas', 'jam_per_minggu', 'tgl_berlaku', 'tgl_berakhir', 'status', 'link_pdf', 'isian', 'data_isian', 'catatan', 'percobaan', 'dibuat_oleh', 'dibuat', 'terbit'],
   Keuangan_Lembaga: ['id', 'id_lembaga', 'tanggal', 'jenis', 'kategori', 'nominal', 'keterangan', 'link_bukti', 'status', 'catatan_audit', 'ref_mutasi', 'dibuat_oleh', 'diaudit_oleh', 'diaudit', 'dibuat'],
